@@ -26,3 +26,5 @@ Aplikacja webowa do monitorowania poziomu cukru (pomiary punktowe oraz ciągłe 
 | `backend/requirements.txt` | Gemini | Doradztwo w doborze stosu technologicznego i bibliotek backendowych (FastAPI, SQLAlchemy, pypdf, pytest, httpx) oraz komend inicjalizacji; środowisko zainstalowano i zweryfikowano lokalnie. |
 | `frontend/` (konfiguracja początkowa) | Gemini | Podpowiedź komend inicjalizacji szablonu Vite (React + TypeScript) oraz doboru bibliotek (`recharts`, `lucide-react`); projekt utworzono i zweryfikowano lokalnie. |
 | `README.md` | Gemini | Wygenerowano szablon dokumentacji zgodny z wymaganiami oraz strukturę tabeli rejestru użycia LLM; zweryfikowano i uzupełniono ręcznie. |
+| `backend/src/domain/exceptions.py` | Gemini | Doradztwo przy projektowaniu hierarchii własnych wyjątków domenowych (`DomainError` i wyjątki walidacyjne); kod napisany samodzielnie z regularną weryfikacją w modelu. |
+| `backend/src/domain/glucose.py` | Gemini | Omówienie struktury klasy abstrakcyjnej `GlucoseReading`, hermetyzacji (`@property`) oraz klas pochodnych (`FingerstickReading`, `CGMReading`); kod napisany samodzielnie z regularną weryfikacją w modelu. |
