@@ -10,7 +10,7 @@ class RiskLevel(str, Enum):
     ELEVATED = "elevated"
     HYPERGLYCEMIA = "hyperglycemia"
     
-class MeasurmentContext(str,Enum):
+class MeasurementContext(str,Enum):
     FASTING = "fasting"
     BEFORE_MEAL = "before_meal"
     AFTER_MEAL = "after_meal"
@@ -70,7 +70,6 @@ class GlucoseReading(ABC):
     def get_source_type(self)->str:
         """Zwraca typ źródła pomiaru (np. 'fingerstick' lub 'cgm')."""
 
-    @abstractmethod
     def to_chart_point(self)->dict[str,Any]:
         """Ujednolicony punkt danych do wizualizacji na wykresie czasowym."""
         return {
@@ -82,19 +81,19 @@ class GlucoseReading(ABC):
 
 class FingerstickReading(GlucoseReading):
     """Pomiar punktowy z glukometru (z kontekstem posiłkowym)."""
-    def __init__(self, value_mg_dl:float, timestamp:datetime,context:MeasurmentContext=MeasurmentContext.FASTING,
+    def __init__(self, value_mg_dl:float, timestamp:datetime,context:MeasurementContext=MeasurementContext.FASTING,
                  user_id: str="default")->None:
         super().__init__(value_mg_dl,timestamp,user_id)
         self._context=context
     @property
-    def context(self)->MeasurmentContext:
+    def context(self)->MeasurementContext:
         return self._context
     def get_source_type(self)->str:
         return "fingerstick"
     def get_risk_level(self)->RiskLevel:
         if self._value_mg_dl<70:
             return RiskLevel.HYPOGLYCEMIA
-        normal_upper=140 if self._context==MeasurmentContext.AFTER_MEAL else 99
+        normal_upper=140 if self._context==MeasurementContext.AFTER_MEAL else 99
         if self._value_mg_dl<=normal_upper:
             return RiskLevel.NORMAL
         if self._value_mg_dl<=180:
