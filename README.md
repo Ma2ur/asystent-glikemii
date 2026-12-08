@@ -28,3 +28,4 @@ Aplikacja webowa do monitorowania poziomu cukru (pomiary punktowe oraz ciągłe 
 | `README.md` | Gemini | Wygenerowano szablon dokumentacji zgodny z wymaganiami oraz strukturę tabeli rejestru użycia LLM; zweryfikowano i uzupełniono ręcznie. |
 | `backend/src/domain/exceptions.py` | Gemini | Doradztwo przy projektowaniu hierarchii własnych wyjątków domenowych (`DomainError` i wyjątki walidacyjne); kod napisany samodzielnie z regularną weryfikacją w modelu. |
 | `backend/src/domain/glucose.py` | Gemini | Omówienie struktury klasy abstrakcyjnej `GlucoseReading`, hermetyzacji (`@property`) oraz klas pochodnych (`FingerstickReading`, `CGMReading`); kod napisany samodzielnie z regularną weryfikacją w modelu. |
+| `backend/src/domain/analyzer.py` | Gemini | Omówienie architektury klasy `GlycemiaAnalyzer` realizującej polimorfizm oraz obsługi przypadków brzegowych (pusta lista pomiarów); kod napisany samodzielnie. |
