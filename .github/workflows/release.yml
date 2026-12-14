@@ -1,0 +1,52 @@
+name: Release - Budowanie paczki wydania
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    steps:
+      - name: Pobranie repozytorium
+        uses: actions/checkout@v4
+
+      - name: Konfiguracja Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Instalacja zaleznosci i PyInstallera
+        working-directory: backend
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Weryfikacja testow przed wydaniem
+        working-directory: backend
+        run: python -m pytest -v
+
+      - name: Budowanie pliku wykonywalnego (.exe)
+        working-directory: backend
+        run: |
+          pyinstaller --onefile --name "asystent-glikemii" --paths . --collect-submodules uvicorn src/main.py
+
+      - name: Pakowanie wydania do archiwum ZIP
+        shell: pwsh
+        run: |
+          $version = "${{ github.ref_name }}"
+          $packageName = "asystent-glikemii-$version-win64.zip"
+          Compress-Archive -Path "backend/dist/asystent-glikemii.exe", "README.md" -DestinationPath $packageName
+
+      - name: Publikacja w GitHub Releases
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $version = "${{ github.ref_name }}"
+          $packageName = "asystent-glikemii-$version-win64.zip"
+          gh release create $version $packageName --title "Asystent Glikemii $version" --generate-notes
