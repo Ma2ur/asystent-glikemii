@@ -1,5 +1,5 @@
 from typing import Any, Sequence
-
+from datetime import timezone
 from .exceptions import InvalidGlucoseValueError
 from .glucose import GlucoseReading, RiskLevel
 
@@ -37,5 +37,12 @@ class GlycemiaAnalyzer:
         return counts
 
     def build_chart_series(self, readings: Sequence[GlucoseReading]) -> list[dict[str, Any]]:
-        sorted_readings = sorted(readings, key=lambda r: r.timestamp)
+        sorted_readings = sorted(
+            readings,
+            key=lambda r: (
+                r.timestamp.astimezone(timezone.utc)
+                if r.timestamp.tzinfo is not None
+                else r.timestamp.replace(tzinfo=timezone.utc)
+            ),
+        )
         return [reading.to_chart_point() for reading in sorted_readings]
