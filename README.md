@@ -9,6 +9,12 @@ Aplikacja webowa do monitorowania poziomu cukru (pomiary punktowe oraz ciągłe 
 * Polimorficzna analiza glikemii (`GlycemiaAnalyzer`): wyliczanie średniej, wskaźnika *Time in Range* (%), zliczanie poziomów ryzyka oraz generowanie serii czasowej pod wykres.
 * Interaktywne REST API (FastAPI + Swagger UI pod `/docs`).
 
+### Nowości (v0.2.0 — trwałość danych)
+- Trwałe przechowywanie pomiarów punktowych i CGM w bazie **SQLite** z użyciem **SQLAlchemy** (`backend/data/glycemia.db`, automatyczne tworzenie ścieżki obok pliku `.exe` przy uruchomieniu przez PyInstaller).
+- Oddzielenie logiki domenowej od warstwy bazy danych przez wzorzec **Repozytorium** (`GlucoseReadingRepository`).
+- Automatyczne inicjalizowanie tabeli i przykładowych danych startowych przy pierwszym uruchomieniu (`lifespan`).
+- Nowe endpointy: `GET /api/readings` (lista wszystkich pomiarów z bazy wraz z `id`) oraz `DELETE /api/readings/{reading_id}` (usuwanie pomiaru).
+
 ## Instrukcja budowania, uruchomienia i testów
 **Docelowa platforma paczki wydania:** Windows 10 / 11 (64-bit).
 
@@ -107,6 +113,7 @@ classDiagram
 |Dziedziczenie| FingerstickReading, CGMReading po GlucoseReading (backend/src/domain/glucose.py) | Dwie wyspecjalizowane klasy pochodne rozszerzają bazowy pomiar o własne atrybuty i reguły kliniczne (glukometr rozróżnia pomiar na czczo i po posiłku, a CGM uwzględnia strzałkę trendu przy ocenie ryzyka hipoglikemii). |
 |Polimorfizm| GlycemiaAnalyzer (backend/src/domain/analyzer.py) | Metody count_risk_levels() oraz build_chart_series() operują na wspólnej sekwencji obiektów typu bazowego GlucoseReading, wywołując wirtualne metody bez sprawdzania konkretnego typu urządzenia. |
 |Obsługa błędów| DomainError, InvalidGlucoseValueError, InvalidTimestampError (backend/src/domain/exceptions.py) | Spójna hierarchia własnych wyjątków domenowych sygnalizuje naruszenie reguł medycznych w warstwie logiki i jest mapowana na odpowiedzi HTTP 422 w warstwie API (backend/src/main.py). |
+| Wzorzec Repozytorium i separacja warstw | `GlucoseReadingRepository`, `GlucoseReadingModel` (`backend/src/infrastructure/`) | Logika domenowa (`src/domain/`) nie zależy od bazy danych. Repozytorium mapuje obiekty `FingerstickReading` / `CGMReading` na tabelę SQLite i z powrotem, ukrywając szczegóły SQLAlchemy przed API i analizatorem. |
 
 ## Rejestr użycia LLM
 | Plik / fragment | Narzędzie | Do czego użyto i jak zweryfikowano |
@@ -121,3 +128,5 @@ classDiagram
 | `backend/tests/test_domain.py`, `backend/src/domain/glucose.py` | Gemini | Wygenerowano szkielet testów jednostkowych (`pytest`) oraz zdiagnozowano błąd dekoratora `@abstractmethod` przy metodzie `to_chart_point()`; testy uzupełniono, uruchomiono i zweryfikowano lokalnie (`17 passed`). |
 |`backend/src/main.py`| Gemini | Wygenerowano punkt startowy aplikacji FastAPI spinający warstwę domenową z API oraz obsługą wyjątków; zweryfikowano lokalnie i w pipeline CI. | 
 | `.github/workflows/ci.yml`, `.github/workflows/release.yml` | Gemini | Wygenerowano konfigurację GitHub Actions do automatycznego uruchamiania testów na main oraz budowania paczki .zip z .exe na tagach wydania; zweryfikowano w zakładce Actions. | 
+| `backend/src/infrastructure/database.py`, `models.py`, `repository.py` | Gemini | Częściowo wygenerowano konfigurację SQLAlchemy/SQLite (z obsługą ścieżki dla PyInstallera), model ORM oraz repozytorium mapujące obiekty domenowe na bazę danych; zweryfikowano i przetestowano lokalnie. |
+| `backend/src/main.py` (integracja SQLite) | Gemini | Podłączono `lifespan`, `Depends(get_db)`, endpointy `GET /api/readings` i `DELETE /api/readings/{reading_id}`. Zweryfikowano lokalnie.|
